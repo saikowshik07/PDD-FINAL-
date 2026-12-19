@@ -1,0 +1,115 @@
+name: Selenium End-to-End Test Suite
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  web-e2e-and-security:
+    name: Web Security & Selenium E2E (300 Cases)
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Dependencies & Build Frontend
+        run: |
+          npm ci || npm install
+          cd frontend && (npm ci || npm install) && npm run build && cd ..
+          pip install -r backend/requirements.txt
+          cd automation-framework && npm install --no-audit --no-fund
+
+      - name: Verify Local Vite Preview Server Fallback
+        working-directory: frontend
+        run: |
+          npx vite preview --port 5173 --host 127.0.0.1 > /tmp/vite_preview.log 2>&1 &
+          VPID=$!
+          for i in $(seq 1 15); do
+            if curl -sf http://127.0.0.1:5173/ >/dev/null; then
+              echo "Vite preview server reachable at http://127.0.0.1:5173"
+              break
+            fi
+            if [ "$i" -eq 15 ]; then
+              cat /tmp/vite_preview.log || true
+              kill "$VPID" 2>/dev/null || true
+              exit 1
+            fi
+            sleep 1
+          done
+          kill "$VPID" 2>/dev/null || true
+
+      - name: Run Web Frontend SAST & Dependency Security Audit (Zero-Critical Gate)
+        working-directory: automation-framework
+        run: node scripts/generateWebSecuritySuite.js
+
+      - name: Start Isolated CI Backend & Inference Services
+        env:
+          SUPABASE_URL: ' '
+          SUPABASE_SERVICE_ROLE_KEY: ' '
+          SUPABASE_ANON_KEY: ' '
+          DB_FILE: /tmp/ci-db-selenium.json
+          INFERENCE_SERVICE_URL: http://127.0.0.1:8000
+          PYTHON_SERVICE_URL: http://127.0.0.1:8000
+          PORT: 5000
+        run: |
+          export JWT_SECRET="$(node -e 'console.log(require("crypto").randomBytes(32).toString("hex"))')"
+          rm -f /tmp/ci-db-selenium.json
+          python backend/ai_service.py --serve --host 127.0.0.1 --port 8000 > /tmp/ai_selenium.log 2>&1 &
+          for i in $(seq 1 45); do
+            if curl -sf http://127.0.0.1:8000/health >/dev/null; then break; fi
+            if [ "$i" -eq 45 ]; then
+              cat /tmp/ai_selenium.log || true
+              exit 1
+            fi
+            sleep 1
+          done
+          node backend/server.js > /tmp/express_selenium.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:5000/api/health >/dev/null && \
+               curl -sf http://127.0.0.1:5000/api/models/status | node -e "const d=JSON.parse(require('fs').readFileSync(0,'utf8')); process.exit(d.models?.isl?.ready && d.models?.asl?.ready ? 0 : 1)"; then
+              break
+            fi
+            if [ "$i" -eq 30 ]; then
+              cat /tmp/express_selenium.log || true
+              exit 1
+            fi
+            sleep 1
+          done
+
+      - name: Run Selenium Headless Chrome Suite (300 Cases)
+        working-directory: automation-framework
+        timeout-minutes: 25
+        env:
+          SIGNVISION_BASE_URL: http://127.0.0.1:5000
+          SELENIUM_BROWSER: chrome
+        run: npm run test:selenium
+
+      - name: Verify Selenium Test Inventory (300 Cases)
+        if: ${{ !cancelled() }}
+        working-directory: automation-framework
+        run: npm run verify:inventory -- --suite=selenium --strict
+
+      - name: Upload Selenium reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: selenium-reports
+          path: automation-framework/reports/
