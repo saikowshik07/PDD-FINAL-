@@ -49,8 +49,8 @@ function extendMobileCases({
 
   it('[Auth] TC-APP-034: Create Account rejects empty submission with required-fields notice', async () => {
     await auth.switchToCreateAccount();
-    await auth.scrollToExactText('CREATE ACCOUNT');
-    await auth.tapExactText('CREATE ACCOUNT', 6000);
+    await auth.scrollToExactText('Create account');
+    await auth.tapExactText('Create account', 6000);
     await auth.scrollToTop();
     assert.equal(await auth.isTextVisible('Please fill in all details', 5000), true);
   });
@@ -65,8 +65,8 @@ function extendMobileCases({
     await fields[2].clearValue();
     await fields[2].setValue(qaPass);
     await auth.hideKeyboardSafe();
-    await auth.scrollToExactText('CREATE ACCOUNT');
-    await auth.tapExactText('CREATE ACCOUNT', 6000);
+    await auth.scrollToExactText('Create account');
+    await auth.tapExactText('Create account', 6000);
     await auth.scrollToTop();
     assert.equal(await auth.isTextVisible('Please enter a valid email address', 5000), true);
   });
@@ -79,8 +79,8 @@ function extendMobileCases({
     await fields[2].clearValue();
     await fields[2].setValue('Ab1');
     await auth.hideKeyboardSafe();
-    await auth.scrollToExactText('CREATE ACCOUNT');
-    await auth.tapExactText('CREATE ACCOUNT', 6000);
+    await auth.scrollToExactText('Create account');
+    await auth.tapExactText('Create account', 6000);
     await auth.scrollToTop();
     assert.equal(await auth.isTextVisible('at least 8 characters', 5000), true);
   });
@@ -91,8 +91,8 @@ function extendMobileCases({
     await fields[2].clearValue();
     await fields[2].setValue('alllowercaseonly');
     await auth.hideKeyboardSafe();
-    await auth.scrollToExactText('CREATE ACCOUNT');
-    await auth.tapExactText('CREATE ACCOUNT', 6000);
+    await auth.scrollToExactText('Create account');
+    await auth.tapExactText('Create account', 6000);
     await auth.scrollToTop();
     assert.equal(await auth.isTextVisible('uppercase, lowercase, and numeric', 5000), true);
   });

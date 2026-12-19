@@ -15,6 +15,10 @@ class AndroidDashboardPage extends AndroidBasePage {
 
   async logout() {
     await this.tapDesc('Logout', 8000);
+    await this.waitForText('Are you sure you want to log out?', 8000);
+    const buttons = await $$('android=new UiSelector().text("Log out").clickable(true)');
+    if (buttons.length !== 1) throw new Error('Expected one clickable logout confirmation');
+    await buttons[0].click();
     await this.waitForText('Welcome back', 10000);
   }
 }

@@ -46,7 +46,7 @@ class AndroidAuthPage extends AndroidBasePage {
     await this.hideKeyboardSafe();
     await this.scrollToText(userTypeLabel);
     await this.tapText(userTypeLabel, 8000);
-    await this.scrollToExactText('CREATE ACCOUNT');
+    await this.scrollToExactText('Create account');
     await this.tapExactText('Create account', 8000);
   }
 }

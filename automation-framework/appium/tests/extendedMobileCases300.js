@@ -329,8 +329,8 @@ function extendMobileCases300({ auth, dashboard, stt, tts, sos, settings, qaPass
     await fields[2].clearValue();
     await fields[2].setValue(qaPass);
     await auth.hideKeyboardSafe();
-    await auth.scrollToExactText('CREATE ACCOUNT');
-    await auth.tapExactText('CREATE ACCOUNT', 8000);
+    await auth.scrollToExactText('Create account');
+    await auth.tapExactText('Create account', 8000);
     await auth.scrollToTop();
     assert.equal(await auth.isTextVisible('Create Account', 4000), true);
   });
@@ -351,8 +351,8 @@ function extendMobileCases300({ auth, dashboard, stt, tts, sos, settings, qaPass
       await fields[2].clearValue();
       await fields[2].setValue(qaPass);
       await auth.hideKeyboardSafe();
-      await auth.scrollToExactText('CREATE ACCOUNT');
-      await auth.tapExactText('CREATE ACCOUNT', 8000);
+      await auth.scrollToExactText('Create account');
+      await auth.tapExactText('Create account', 8000);
       await auth.scrollToTop();
       assert.equal(await auth.isTextVisible('Please enter a valid email address', 5000), true);
     });
@@ -394,8 +394,8 @@ function extendMobileCases300({ auth, dashboard, stt, tts, sos, settings, qaPass
       await fields[2].clearValue();
       await fields[2].setValue(pwd);
       await auth.hideKeyboardSafe();
-      await auth.scrollToExactText('CREATE ACCOUNT');
-      await auth.tapExactText('CREATE ACCOUNT', 8000);
+      await auth.scrollToExactText('Create account');
+      await auth.tapExactText('Create account', 8000);
       await auth.scrollToTop();
       assert.equal(await auth.isTextVisible(expectMsg, 5000), true);
     });
@@ -413,8 +413,8 @@ function extendMobileCases300({ auth, dashboard, stt, tts, sos, settings, qaPass
 
   it('[Auth] TC-APP-216: Switching Create Account -> Sign In -> Create Account resets error banner', async () => {
     await auth.switchToCreateAccount();
-    await auth.scrollToExactText('CREATE ACCOUNT');
-    await auth.tapExactText('CREATE ACCOUNT', 8000);
+    await auth.scrollToExactText('Create account');
+    await auth.tapExactText('Create account', 8000);
     await auth.scrollToTop();
     assert.equal(await auth.isTextVisible('Please fill in all details', 5000), true);
     await auth.switchToLogin();

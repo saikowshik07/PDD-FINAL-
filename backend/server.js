@@ -41,6 +41,10 @@ if (fs.existsSync(envPath)) {
 }
 
 const PORT = process.env.PORT || 5000;
+const isolatedCi = process.env.SIGNVISION_ISOLATED_CI === 'true'
+    && process.env.NODE_ENV !== 'production'
+    && !process.env.SUPABASE_URL?.trim()
+    && !process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
 const JWT_SECRET = process.env.JWT_SECRET;
 if (!JWT_SECRET || JWT_SECRET.length < 32) {
     throw new Error('[FATAL] JWT_SECRET env var required (min 32 chars)');
@@ -163,7 +167,7 @@ app.use((req, res, next) => {
     const now = Date.now();
     const win = 60000;
     const key = req.path === '/api/predict' ? `${ip}:predict` : ip;
-    const limit = req.path === '/api/predict' ? 600 : 120;
+    const limit = isolatedCi ? 12000 : req.path === '/api/predict' ? 600 : 120;
     if (!rlStore.has(key)) rlStore.set(key, []);
     const ts = rlStore.get(key).filter(t => now - t < win);
     ts.push(now);
@@ -1038,7 +1042,7 @@ app.use((req, res) => {
 });
 
 if (require.main === module) {
-    app.listen(PORT, '0.0.0.0', () => {
+    app.listen(PORT, isolatedCi ? '127.0.0.1' : '0.0.0.0', () => {
         console.log(`SignVision AI backend running on http://0.0.0.0:${PORT}`);
         console.log(`DB mode: ${supabaseConfigIssue ? 'UNCONFIGURED' : (supabase ? 'Supabase' : 'flat-file fallback')}`);
         // Warm up Supabase connection on boot and keep free-tier active while server runs
