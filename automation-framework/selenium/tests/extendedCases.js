@@ -241,7 +241,7 @@ async function extendSeleniumCases({
   });
 
   // Reset Express non-predict 120 req/60s rate-limit window cleanly before second half (TC-SEL-057..100)
-  await driver.sleep(61000);
+  if (process.env.SIGNVISION_ISOLATED_CI !== 'true') await driver.sleep(61000);
 
   // --- MODULE 4B: REAL ISL & ASL SIGN RECOGNITION + ERROR HANDLING (28) ---
   const islLetters = ['A', 'E', 'F', 'G', 'I', 'L', 'S', 'T'];

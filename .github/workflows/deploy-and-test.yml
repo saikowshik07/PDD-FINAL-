@@ -101,6 +101,7 @@ jobs:
         env:
           SIGNVISION_BASE_URL: http://127.0.0.1:5000
           SELENIUM_BROWSER: chrome
+          SIGNVISION_ISOLATED_CI: "true"
         run: npm run test:selenium
 
       - name: Verify Selenium Test Inventory (300 Cases)

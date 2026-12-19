@@ -38,7 +38,7 @@ async function extendSeleniumCases300({
   await dashboard.waitUntilLoaded('Selenium 300 User');
 
   // Checkpoint #1 cooldown before Text-to-Sign A-Z batch (resets 120 req/60s bucket)
-  await driver.sleep(61000);
+  if (process.env.SIGNVISION_ISOLATED_CI !== 'true') await driver.sleep(61000);
 
   // --- MODULE 7: TEXT-TO-SIGN ISL ALPHABET A-Z (26 cases: TC-SEL-101..126) ---
   await dashboard.navigateTo('Text-Sign');
@@ -70,7 +70,7 @@ async function extendSeleniumCases300({
   }
 
   // Cooldown #2 after 26 Text-to-Sign /api/translations + /api/sign-sequences calls
-  await driver.sleep(61000);
+  if (process.env.SIGNVISION_ISOLATED_CI !== 'true') await driver.sleep(61000);
 
   // --- MODULE 8: TEXT-TO-SIGN ASL STATIC ALPHABET A-I, K-Y (24 cases: TC-SEL-127..150) ---
   await tts.selectLanguage('ASL');
@@ -99,7 +99,7 @@ async function extendSeleniumCases300({
   }
 
   // Cooldown #3 before phrase matrix
-  await driver.sleep(61000);
+  if (process.env.SIGNVISION_ISOLATED_CI !== 'true') await driver.sleep(61000);
 
   // --- MODULE 9: TEXT-TO-SIGN PHRASES, UNSUPPORTED & TIMERS (16 cases: TC-SEL-151..166) ---
   await runCase('TC-SEL-151', 'Text-to-Sign', 'Single unsupported letter "J" in ASL reports Cannot play', 'Reports unsupported J clearly in ASL', async () => {
@@ -201,7 +201,7 @@ async function extendSeleniumCases300({
   });
 
   // Cooldown #4 before Sign-to-Text extended uploads
-  await driver.sleep(61000);
+  if (process.env.SIGNVISION_ISOLATED_CI !== 'true') await driver.sleep(61000);
 
   // --- MODULE 10: SIGN-TO-TEXT REAL FIXTURE RECOGNITION, REJECTIONS & FAILURE RECOVERY (32 cases: TC-SEL-167..198) ---
   await dashboard.navigateTo('Sign-Text');
@@ -346,7 +346,7 @@ async function extendSeleniumCases300({
   });
 
   // Cooldown #5 before Registration / Login matrix
-  await driver.sleep(61000);
+  if (process.env.SIGNVISION_ISOLATED_CI !== 'true') await driver.sleep(61000);
   await dashboard.logout();
 
   // --- MODULE 11: EXTENDED AUTH, BOUNDARIES & SESSION MATRIX (28 cases: TC-SEL-199..226) ---
@@ -548,7 +548,7 @@ async function extendSeleniumCases300({
   });
 
   // Cooldown #6 before Settings + SOS + History matrix
-  await driver.sleep(61000);
+  if (process.env.SIGNVISION_ISOLATED_CI !== 'true') await driver.sleep(61000);
 
   // --- MODULE 12: PROFILE, ACCESSIBILITY & EMERGENCY SOS MATRIX (38 cases: TC-SEL-227..264) ---
   await dashboard.navigateTo('Settings');
@@ -684,7 +684,7 @@ async function extendSeleniumCases300({
   });
 
   // Cooldown #7 before multi-contact SOS & responsive viewport checks
-  await driver.sleep(61000);
+  if (process.env.SIGNVISION_ISOLATED_CI !== 'true') await driver.sleep(61000);
 
   await runCase('TC-SEL-247', 'Emergency SOS', 'Add secondary Medical emergency contact (+919811111111)', 'Medical contact appears in Recipient list', async () => {
     await sos.addContact('Medic QA', '+919811111111');
@@ -785,7 +785,7 @@ async function extendSeleniumCases300({
   });
 
   // Cooldown #8 before History & Responsive Layout Matrix
-  await driver.sleep(61000);
+  if (process.env.SIGNVISION_ISOLATED_CI !== 'true') await driver.sleep(61000);
 
   // --- MODULE 13: HISTORY PERSISTENCE & 5x5 RESPONSIVE VIEWPORT MATRIX (36 cases: TC-SEL-265..300) ---
   await runCase('TC-SEL-265', 'Translation History', 'Verify Home RECENT TRANSLATIONS displays logged ISL upload entries', 'History lists ISL entries from prior uploads', async () => {

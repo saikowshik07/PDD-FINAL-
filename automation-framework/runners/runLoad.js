@@ -23,6 +23,7 @@ async function runLoadSuite() {
   const k6Script = path.join(QA_ROOT, 'load', 'signvision.k6.js');
   const k6Args = [
     'run',
+    '--quiet',
     '--summary-export',
     summaryPath,
     '--summary-trend-stats',
