@@ -34,7 +34,7 @@ export default function SignToTextView({ onHistoryAdded, voiceAssistantDefault =
   const [signLanguage, setSignLanguage] = useState('ISL');
   const languageEpochRef = useRef(0);
   const activeLanguageRef = useRef('ISL');
-  const inFlightRef = useRef(false);
+  const inFlightRef = useRef(null);
 
   const videoRef = useRef(null);
   const streamRef = useRef(null);
@@ -226,11 +226,13 @@ export default function SignToTextView({ onHistoryAdded, voiceAssistantDefault =
     }
   }, [speakOnAccept]);
 
-  const runImagePrediction = useCallback(async (base64, source) => {
-    if (!base64 || inFlightRef.current) return;
-    inFlightRef.current = true;
+  const runImagePrediction = useCallback(async (base64, source, reqEpoch = languageEpochRef.current) => {
+    if (!base64 || reqEpoch !== languageEpochRef.current) return;
+    if (source === 'camera' && inFlightRef.current) return;
+    // A selected image replaces an older frame or photo, even if that request is still resolving.
+    const request = {};
+    inFlightRef.current = request;
     const reqLang = activeLanguageRef.current;
-    const reqEpoch = languageEpochRef.current;
     try {
       const res = await predictSignLanguage({
         language: reqLang,
@@ -252,7 +254,7 @@ export default function SignToTextView({ onHistoryAdded, voiceAssistantDefault =
         });
       }
     } finally {
-      inFlightRef.current = false;
+      if (inFlightRef.current === request) inFlightRef.current = null;
     }
   }, [handlePredictionResponse]);
 
@@ -339,13 +341,24 @@ export default function SignToTextView({ onHistoryAdded, voiceAssistantDefault =
     const file = event.target.files?.[0];
     event.target.value = '';
     if (!file) return;
+    const uploadEpoch = ++languageEpochRef.current;
+    const stillSelected = () => uploadEpoch === languageEpochRef.current;
     stopCamera();
     setCameraError('');
+    setLiveResult({
+      label: '--',
+      confidencePct: null,
+      status: 'idle',
+      latencyMs: null,
+      algorithm: null,
+      message: 'Analyzing uploaded image...'
+    });
     const objectUrl = URL.createObjectURL(file);
     setUploadPreviewUrl(objectUrl);
 
     const img = new Image();
     img.onload = () => {
+      if (!stillSelected()) return;
       const sendDirectBytes =
         img.naturalWidth <= 960 &&
         img.naturalHeight <= 960 &&
@@ -358,15 +371,15 @@ export default function SignToTextView({ onHistoryAdded, voiceAssistantDefault =
           const result = typeof reader.result === 'string' ? reader.result : '';
           const b64 = result.includes(',') ? result.split(',')[1] : result;
           if (b64) {
-            runImagePrediction(b64, 'upload');
+            runImagePrediction(b64, 'upload', uploadEpoch);
           } else {
             const fallback = encodeElementToJpegBase64(img, img.naturalWidth, img.naturalHeight, 640);
-            if (fallback) runImagePrediction(fallback, 'upload');
+            if (fallback) runImagePrediction(fallback, 'upload', uploadEpoch);
           }
         };
         reader.onerror = () => {
           const fallback = encodeElementToJpegBase64(img, img.naturalWidth, img.naturalHeight, 640);
-          if (fallback) runImagePrediction(fallback, 'upload');
+          if (fallback) runImagePrediction(fallback, 'upload', uploadEpoch);
         };
         reader.readAsDataURL(file);
         return;
@@ -384,9 +397,10 @@ export default function SignToTextView({ onHistoryAdded, voiceAssistantDefault =
         });
         return;
       }
-      runImagePrediction(b64, 'upload');
+      runImagePrediction(b64, 'upload', uploadEpoch);
     };
     img.onerror = () => {
+      if (!stillSelected()) return;
       setLiveResult({
         label: '--',
         confidencePct: null,
@@ -687,6 +701,7 @@ export default function SignToTextView({ onHistoryAdded, voiceAssistantDefault =
                 type="button"
                 className="sv-btn-danger-outline"
                 onClick={() => {
+                  languageEpochRef.current += 1;
                   setTranscript('');
                   streakRef.current = { label: null, count: 0, lastAccepted: null, lastAcceptedAt: 0 };
                   setStreakCount(0);
