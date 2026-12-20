@@ -44,6 +44,41 @@ function buildLocalFallbackSequence(language, rawText) {
   };
 }
 
+function SignReferenceImage({ step }) {
+  const [status, setStatus] = useState('loading');
+  return (
+    <>
+      <span
+        style={{
+          position: 'absolute',
+          top: '8px',
+          left: '8px',
+          padding: '4px 9px',
+          borderRadius: '6px',
+          background: 'rgba(11, 16, 32, 0.88)',
+          border: '1px solid var(--border-slate)',
+          fontSize: '0.74rem',
+          fontWeight: 700,
+          color: 'var(--text-primary)'
+        }}
+      >
+        {status === 'ready'
+          ? `Sign reference: ${step.language} '${step.label}'`
+          : status === 'failed'
+            ? 'Sign reference image unavailable.'
+            : 'Loading sign reference…'}
+      </span>
+      <img
+        onLoad={() => setStatus('ready')}
+        onError={() => setStatus('failed')}
+        src={`${API_URL}${step.media_url}`}
+        alt={`${step.language} sign reference for ${step.label}`}
+        style={{ maxWidth: '100%', maxHeight: '235px', objectFit: 'contain', borderRadius: '8px' }}
+      />
+    </>
+  );
+}
+
 export default function TextToSignView({ onHistoryAdded }) {
   const [selectedLanguage, setSelectedLanguage] = useState('ISL');
   const [inputText, setInputText] = useState('');
@@ -317,29 +352,7 @@ export default function TextToSignView({ onHistoryAdded }) {
             }}
           >
             {currentStep ? (
-              <>
-                <span
-                  style={{
-                    position: 'absolute',
-                    top: '8px',
-                    left: '8px',
-                    padding: '4px 9px',
-                    borderRadius: '6px',
-                    background: 'rgba(11, 16, 32, 0.88)',
-                    border: '1px solid var(--border-slate)',
-                    fontSize: '0.74rem',
-                    fontWeight: 700,
-                    color: 'var(--text-primary)'
-                  }}
-                >
-                  Sign reference: {currentStep.language} &apos;{currentStep.label}&apos;
-                </span>
-                <img
-                  src={`${API_URL}${currentStep.media_url}`}
-                  alt={`${currentStep.language} sign reference for ${currentStep.label}`}
-                  style={{ maxWidth: '100%', maxHeight: '235px', objectFit: 'contain', borderRadius: '8px' }}
-                />
-              </>
+              <SignReferenceImage key={currentStep.media_url} step={currentStep} />
             ) : (
               <p style={{ margin: 0, textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.88rem', padding: '16px' }}>
                 Enter text and tap Translate to view verified {selectedLanguage} Sign references beside the presenter.
