@@ -109,13 +109,13 @@ jobs:
           mkdir -p reports/data
           set +e
           k6 run \
-            --summary-export=reports/data/k6-summary.json \
+            --summary-export=reports/data/k6-100vu-summary.json \
             --summary-trend-stats="avg,min,med,max,p(90),p(95)" \
             load/baseline-100vu.k6.js
           K6_RC=$?
           set -e
-          if [ -f reports/data/k6-summary.json ]; then
-            node load/parseK6Summary.js reports/data/k6-summary.json
+          if [ -f reports/data/k6-100vu-summary.json ]; then
+            node load/parseK6Summary.js reports/data/k6-100vu-summary.json
           fi
           exit "$K6_RC"
 
@@ -136,6 +136,7 @@ jobs:
             automation-framework/reports/Load_Report.html
             automation-framework/reports/load-summary.md
             automation-framework/reports/data/k6-summary.json
+            automation-framework/reports/data/k6-100vu-summary.json
             automation-framework/reports/data/load-100vu-metrics.json
             automation-framework/reports/data/load-metrics.json
             automation-framework/reports/data/load.json
