@@ -126,4 +126,5 @@ jobs:
             automation-framework/reports/adb-logcat.txt
             automation-framework/reports/screenshots/
             automation-framework/reports/data/appium.json
+            automation-framework/reports/data/appium-progress.jsonl
             automation-framework/reports/logs/

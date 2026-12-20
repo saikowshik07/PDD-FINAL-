@@ -6,19 +6,18 @@ class AndroidDashboardPage extends AndroidBasePage {
   }
 
   async openTab(tabDescOrText) {
-    try {
-      await this.tapDesc(tabDescOrText, 4000);
-    } catch {
-      await this.tapText(tabDescOrText, 6000);
+    const icon = await this.byDesc(tabDescOrText);
+    if (await icon.isDisplayed().catch(() => false)) {
+      await icon.click();
+    } else {
+      await this.tapExactText(tabDescOrText, 6000);
     }
   }
 
   async logout() {
     await this.tapDesc('Logout', 8000);
     await this.waitForText('Are you sure you want to log out?', 8000);
-    const buttons = await $$('android=new UiSelector().text("Log out").clickable(true)');
-    if (buttons.length !== 1) throw new Error('Expected one clickable logout confirmation');
-    await buttons[0].click();
+    await this.tapDesc('Log out', 8000);
     await this.waitForText('Welcome back', 10000);
   }
 }

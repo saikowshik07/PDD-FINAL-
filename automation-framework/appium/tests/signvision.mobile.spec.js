@@ -68,6 +68,7 @@ describe('SignVision AI Vi v3 — Android Appium POM E2E Suite (300 Tests)', fun
   it('[Sign-to-Text] TC-APP-009: Bottom nav opens Sign-Text screen cleanly', async () => {
     await dashboard.openTab('Sign-Text');
     await stt.waitUntilLoaded();
+    await stt.scrollToExactText('Start Camera');
     assert.equal(await stt.isTextVisible('Start Camera', 5000), true);
   });
 

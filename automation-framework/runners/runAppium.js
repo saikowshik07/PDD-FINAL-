@@ -119,6 +119,9 @@ async function runAppiumSuite() {
     mocha.addFile(specFile);
 
     const pendingShots = [];
+    const progressPath = path.join(path.dirname(SCREENSHOTS_DIR), 'data', 'appium-progress.jsonl');
+    fs.writeFileSync(progressPath, '');
+    const recordProgress = (result) => fs.appendFileSync(progressPath, JSON.stringify(result) + '\n');
     await new Promise((resolve) => {
       const runner = mocha.run(() => resolve());
       runner.on('pass', (test) => {
@@ -134,6 +137,7 @@ async function runAppiumSuite() {
             executionTimeMs: typeof test.duration === 'number' ? test.duration : 0
           })
         );
+        recordProgress(results.at(-1));
       });
       runner.on('fail', (test, err) => {
         const m = test.title.match(/^\[(.*?)\]\s+(TC-APP-(?:SMK-)?\d+):\s+(.*)$/);
@@ -150,6 +154,8 @@ async function runAppiumSuite() {
           screenshotPath: null
         });
         results.push(rec);
+        recordProgress(rec);
+        console.error(`[${id}] ${rec.actualResult}`);
         pendingShots.push(
           client
             .saveScreenshot(shotPath)

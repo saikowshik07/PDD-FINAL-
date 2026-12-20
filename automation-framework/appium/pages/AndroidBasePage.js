@@ -22,8 +22,10 @@ class AndroidBasePage {
   }
 
   async scrollToExactText(text) {
+    const visible = await this.byExactText(text);
+    if (await visible.isDisplayed().catch(() => false)) return visible;
     try {
-      const ui = `new UiScrollable(new UiSelector().scrollable(true)).scrollIntoView(new UiSelector().text("${text}"))`;
+      const ui = `new UiScrollable(new UiSelector().scrollable(true)).setMaxSearchSwipes(8).scrollIntoView(new UiSelector().text("${text}"))`;
       const el = await $(`android=${ui}`);
       if (await el.isDisplayed().catch(() => false)) return el;
     } catch {
@@ -75,8 +77,10 @@ class AndroidBasePage {
   }
 
   async scrollToText(text) {
+    const visible = await this.byTextContains(text);
+    if (await visible.isDisplayed().catch(() => false)) return visible;
     try {
-      const ui = `new UiScrollable(new UiSelector().scrollable(true)).scrollIntoView(new UiSelector().textContains("${text}"))`;
+      const ui = `new UiScrollable(new UiSelector().scrollable(true)).setMaxSearchSwipes(8).scrollIntoView(new UiSelector().textContains("${text}"))`;
       const el = await $(`android=${ui}`);
       if (await el.isDisplayed().catch(() => false)) return el;
     } catch {

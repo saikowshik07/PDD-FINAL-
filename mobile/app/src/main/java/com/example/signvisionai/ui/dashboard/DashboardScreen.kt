@@ -7,6 +7,8 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
@@ -78,10 +80,14 @@ fun DashboardScreen(
             title = { Text(ui.text("Log out")) },
             text = { Text(ui.text("Are you sure you want to log out?")) },
             confirmButton = {
-                TextButton(onClick = {
-                    confirmLogout = false
-                    onLogout()
-                }) { Text(ui.text("Log out"), color = CoralRed) }
+                val logoutLabel = ui.text("Log out")
+                TextButton(
+                    onClick = {
+                        confirmLogout = false
+                        onLogout()
+                    },
+                    modifier = Modifier.semantics { contentDescription = logoutLabel }
+                ) { Text(logoutLabel, color = CoralRed) }
             },
             dismissButton = {
                 TextButton(onClick = { confirmLogout = false }) { Text(ui.text("Stay signed in")) }
