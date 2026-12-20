@@ -11,7 +11,7 @@ jobs:
   android-appium-e2e:
     name: Android Appium UIAutomator2 E2E (300 Cases)
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 115
 
     steps:
       - name: Checkout Repository
@@ -86,6 +86,7 @@ jobs:
           fi
 
       - name: Run Appium UIAutomator2 Suite (300 Cases) on API 35 Emulator
+        timeout-minutes: 90
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
@@ -114,17 +115,44 @@ jobs:
           cp /tmp/ai_appium.log automation-framework/reports/logs/ai_appium.log 2>/dev/null || true
           cp /tmp/express_appium.log automation-framework/reports/logs/express_appium.log 2>/dev/null || true
 
-      - name: Upload Android Appium Reports & Diagnostics
+      - name: Upload Android Appium Diagnostics
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: android-appium-e2e-reports
+          name: android-appium-e2e-diagnostics
           path: |
-            automation-framework/reports/Appium_Report.xlsx
-            automation-framework/reports/Appium_Report.html
             automation-framework/reports/appium.log
             automation-framework/reports/adb-logcat.txt
             automation-framework/reports/screenshots/
             automation-framework/reports/data/appium.json
             automation-framework/reports/data/appium-progress.jsonl
             automation-framework/reports/logs/
+
+      - name: Prepare Excel report
+        if: always()
+        working-directory: automation-framework
+        run: |
+          if ! node -e "require.resolve('exceljs')"; then
+            npm install --no-audit --no-fund --no-save --prefix "$RUNNER_TEMP/report-deps" exceljs@4.4.0
+            export NODE_PATH="$RUNNER_TEMP/report-deps/node_modules"
+          fi
+          node reporters/ensureExcelReport.js appium
+
+      - name: Upload Android Appium Excel report
+        if: always()
+        id: excel-report
+        uses: actions/upload-artifact@v4
+        with:
+          name: appium-excel-report
+          path: automation-framework/reports/Appium_Report.xlsx
+          if-no-files-found: error
+
+      - name: Link the Excel report in the run summary
+        if: always() && steps.excel-report.outcome == 'success'
+        env:
+          EXCEL_REPORT_URL: ${{ steps.excel-report.outputs.artifact-url }}
+        run: |
+          {
+            echo '## Android Appium Excel report'
+            printf '[Download Appium_Report.xlsx](%s)\n' "$EXCEL_REPORT_URL"
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -109,9 +109,31 @@ jobs:
         working-directory: automation-framework
         run: npm run verify:inventory -- --suite=selenium --strict
 
-      - name: Upload Selenium reports
+      - name: Prepare Excel report
         if: always()
+        working-directory: automation-framework
+        run: |
+          if ! node -e "require.resolve('exceljs')"; then
+            npm install --no-audit --no-fund --no-save --prefix "$RUNNER_TEMP/report-deps" exceljs@4.4.0
+            export NODE_PATH="$RUNNER_TEMP/report-deps/node_modules"
+          fi
+          node reporters/ensureExcelReport.js selenium
+
+      - name: Upload Selenium Excel report
+        if: always()
+        id: excel-report
         uses: actions/upload-artifact@v4
         with:
-          name: selenium-reports
-          path: automation-framework/reports/
+          name: selenium-excel-report
+          path: automation-framework/reports/Selenium_Report.xlsx
+          if-no-files-found: error
+
+      - name: Link the Excel report in the run summary
+        if: always() && steps.excel-report.outcome == 'success'
+        env:
+          EXCEL_REPORT_URL: ${{ steps.excel-report.outputs.artifact-url }}
+        run: |
+          {
+            echo '## Selenium Excel report'
+            printf '[Download Selenium_Report.xlsx](%s)\n' "$EXCEL_REPORT_URL"
+          } >> "$GITHUB_STEP_SUMMARY"
