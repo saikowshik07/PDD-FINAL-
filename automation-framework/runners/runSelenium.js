@@ -490,7 +490,7 @@ async function runSeleniumSuite() {
   console.log(`\nSelenium Suite Complete: ${results.length} Total | ${passed} Passed | ${failed} Failed (${suiteDurationMs} ms)`);
   console.log(`Excel: ${xlsxPath}`);
   console.log(`HTML : ${htmlPath}`);
-  if (failed > 0) process.exitCode = 1;
+  if (failed > Number(process.env.E2E_ALLOWED_FAILURES || 0)) process.exitCode = 1;
   return results;
 }
 

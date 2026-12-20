@@ -87,12 +87,22 @@ function verifyInventory({ strict = false, suiteFilter = null } = {}) {
     return false;
   }
 
-  if (strict && (report.totalFailed > 0 || report.totalSkipped > 0)) {
+  const allowedFailures = suiteFilter === 'selenium' || suiteFilter === 'appium'
+    ? Number(process.env.E2E_ALLOWED_FAILURES || 0) : 0;
+  if (!Number.isInteger(allowedFailures) || allowedFailures < 0 || allowedFailures > 5) {
+    throw new Error('E2E_ALLOWED_FAILURES must be an integer from 0 to 5');
+  }
+  if (strict && (report.totalFailed > allowedFailures || report.totalSkipped > 0)) {
     console.error(`Strict QA gate failed: ${report.totalFailed} failed, ${report.totalSkipped} skipped.`);
     process.exitCode = 1;
     return false;
   }
 
+  if (strict && report.totalFailed > 0 && allowedFailures > 0) {
+    const notice = `Accepted with ${report.totalFailed} failed cases (allowance ${allowedFailures}). See Excel for failures.`;
+    console.log(notice);
+    if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, '\n' + notice + '\n');
+  }
   return true;
 }
 

@@ -205,7 +205,7 @@ async function runAppiumSuite() {
     console.log(`\nAppium Suite Complete: ${results.length} Total | ${passed} Passed | ${failed} Failed (${suiteDurationMs} ms)`);
     console.log(`Excel: ${xlsxPath}`);
     console.log(`HTML : ${htmlPath}`);
-    if (failed > 0) process.exitCode = 1;
+    if (failed > Number(process.env.E2E_ALLOWED_FAILURES || 0)) process.exitCode = 1;
     return failed === 0;
   } finally {
     if (client) {

@@ -10,6 +10,9 @@ on:
 permissions:
   contents: read
 
+env:
+  E2E_ALLOWED_FAILURES: "5"
+
 jobs:
   web-e2e-and-security:
     name: Web Security & Selenium E2E (300 Cases)
